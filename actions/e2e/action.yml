@@ -26,6 +26,9 @@ inputs:
   grep:
     description: Chỉ chạy test có tên khớp mẫu
     default: ''
+  set-run:
+    description: '"true" = grep chọn trọn một set có env riêng (vd hồi quy chỉ TC P1): vẫn track / close-fixed theo env đó'
+    default: 'false'
   gate:
     description: 'false | true — kiểm TC + script trước khi chạy (tuân thủ của PR đã có actions/gate)'
     default: 'false'
@@ -99,6 +102,7 @@ runs:
         BASE_URL: ${{ inputs.base-url }}
         KIT_ENV: ${{ inputs.env }}
         GREP: ${{ inputs.grep }}
+        SET_RUN: ${{ inputs.set-run }}
         GATE: ${{ inputs.gate }}
         SHARD: ${{ inputs.shard }}
         PUBLISH: ${{ inputs.publish }}
@@ -115,6 +119,7 @@ runs:
         elif [ "$TRACK" = "true" ]; then args+=(--track); fi
         [ -n "$BASE_URL" ] && args+=(--base-url "$BASE_URL")
         [ -n "$GREP" ] && args+=(--grep "$GREP")
+        [ "$SET_RUN" = "true" ] && args+=(--set-run)
         [ "$GATE" = "true" ] && args+=(--gate)
         [ "$GATE" = "false" ] && args+=(--no-gate)
         [ "$CLOSE_FIXED" = "true" ] && args+=(--close-fixed)

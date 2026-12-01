@@ -65,6 +65,7 @@ kit e2e <phạm vi> [tuỳ chọn]
 | `--wait-url <url>` | Địa chỉ để chờ, mặc định `--base-url` |
 | `--track` | Issue theo dõi "E2E `<env>` đang đỏ" (§5). Cần `--env` |
 | `--grep <mẫu>` | Chỉ chạy test có tên khớp (vd một mã TC) |
+| `--set-run` | `--grep` chọn trọn một set có `--env` riêng (vd hồi quy hằng đêm chỉ TC P1): vẫn `--track` / `--close-fixed` cho env đó (lịch sử, kiểm TC chưa chạy vẫn bỏ qua như mọi lần `--grep`) |
 | `--gate` / `--no-gate` | Bật / tắt gate trước khi chạy |
 | `--close-fixed` | Đóng issue bug có test đã pass lại ([07](07-bug-reporting.md)) |
 | `--publish github` | Step summary, comment PR (khi chạy trong sự kiện PR) |

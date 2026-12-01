@@ -65,6 +65,7 @@ Nhúng kit, quy trình:
        [--base-url <url>]      địa chỉ app → biến run.baseUrlEnv
        [--env <tên>]           nhãn môi trường trong báo cáo / issue (mặc định local)
        [--grep <mẫu>]          chỉ chạy test có tên khớp
+       [--set-run]             --grep là trọn một set có --env riêng: vẫn --track / --close-fixed
        [--gate | --no-gate]    mặc định: gate trừ phạm vi all
        [--wait <giây>]         chờ app trả lời (mã HTTP < 500) tối đa ngần này; mặc định 0 = thử một lần. --no-wait: bỏ
        [--wait-url <url>]      địa chỉ để chờ (mặc định --base-url)
@@ -115,6 +116,7 @@ const { values: opt, positionals } = parseArgs({
     "base-url": { type: "string" },
     env: { type: "string" },
     grep: { type: "string" },
+    "set-run": { type: "boolean" },
     gate: { type: "boolean" },
     "no-gate": { type: "boolean" },
     publish: { type: "string" },
@@ -330,6 +332,7 @@ Tiếp theo:
       baseUrl: opt["base-url"],
       env: opt.env,
       grep: opt.grep,
+      setRun: opt["set-run"],
       gate: opt["no-gate"] ? false : opt.gate ? true : undefined,
       closeFixed: opt["close-fixed"],
       github: opt.publish === "github",
