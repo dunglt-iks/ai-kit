@@ -143,7 +143,7 @@ export function featureOf(cfg, name) {
 
 /**
  * @param {any} cfg
- * @param {{ scope: string[], baseUrl?: string, env?: string, grep?: string, gate?: boolean, closeFixed?: boolean,
+ * @param {{ scope: string[], baseUrl?: string, env?: string, grep?: string, setRun?: boolean, gate?: boolean, closeFixed?: boolean,
  *   github?: boolean, merge?: boolean, failOn?: string, base?: string, title?: string, shard?: string,
  *   wait?: number | false, waitUrl?: string, track?: boolean, log?: (m: string) => void }} o
  *   wait: số giây chờ app (mặc định 0 = thử một lần khi có địa chỉ); false = không kiểm
@@ -273,9 +273,13 @@ export async function e2e(cfg, o) {
       for (const q of report.quarantined || []) log(`⊘ đang cách ly: ${q.title} (${q.issue}, tới ${q.until})`);
       for (const x of report.quarantineExpired || []) log(`⚠ cách ly đã hết hạn: ${x}`);
       let issues = {};
-      if (o.closeFixed && (o.grep || o.shard))
+      // --set-run: --grep chọn trọn một set có môi trường riêng (vd hồi quy hằng đêm chỉ TC P1, env regression-p1).
+      // close-fixed vẫn an toàn — chỉ đóng bug khi đúng các test đã fail chạy lại và pass; test ngoài set không chạy
+      // thì bug của nó giữ nguyên.
+      const partial = (o.grep && !o.setRun) || o.shard;
+      if (o.closeFixed && partial)
         log("⚠ Bỏ qua --close-fixed: chạy một phần (--grep / --shard) không đủ căn cứ để đóng issue — đóng ở bước gộp");
-      if (o.closeFixed && !o.grep && !o.shard) {
+      if (o.closeFixed && !partial) {
         await publish(log, "đóng issue đã hết", async () => {
           const r = await fileBugs(cfg, report, { closeFixed: true, closeOnly: true, log });
           issues = r.issues;
@@ -310,7 +314,9 @@ export async function e2e(cfg, o) {
   // Issue theo dõi của môi trường: cập nhật theo lần chạy đầy đủ (không --grep / --shard / --merge); môi trường không
   // lên thì không đụng (không biết test đúng sai)
   if (o.track && !envDown && run && !run.skipped) {
-    if (o.grep || o.shard || o.merge) log("⚠ Bỏ qua --track: chạy một phần (--grep / --shard / --merge) không đủ căn cứ để mở / đóng issue theo dõi");
+    // --set-run: issue theo dõi gắn với env của set (nhãn e2e:<env>), set chạy trọn là đủ căn cứ cho env đó
+    if ((o.grep && !o.setRun) || o.shard || o.merge)
+      log("⚠ Bỏ qua --track: chạy một phần (--grep / --shard / --merge) không đủ căn cứ để mở / đóng issue theo dõi");
     else {
       const note =
         run.code !== 0 && report && !report.totals.tests ? `Lệnh test thoát mã ${run.code} mà không có test nào chạy (globalSetup lỗi?)` : undefined;

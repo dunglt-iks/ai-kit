@@ -72,7 +72,7 @@ fixture**: `kit check-paths --triage` bắt file `run.setupPaths` bị đổi; A
 | Có issue đang mở | Comment "vẫn lỗi ở …" |
 | Có issue đã đóng (đã sửa) | Mở lại, comment lỗi |
 | Chỉ có issue người đóng dạng *not planned* | Bỏ qua: tôn trọng quyết định "không phải bug / không sửa" |
-| `--close-fixed`: issue đang mở mà **chính các test đã fail** (marker `taf:tests`) đều chạy lại và pass lần này — test không chạy, bị skip hay là lỗi đã biết thì giữ; chạy một phần (`--grep`) thì không đóng gì | Comment rồi đóng |
+| `--close-fixed`: issue đang mở mà **chính các test đã fail** (marker `taf:tests`) đều chạy lại và pass lần này — test không chạy, bị skip hay là lỗi đã biết thì giữ; chạy một phần (`--grep`) thì không đóng gì, trừ khi có `--set-run` (grep là trọn một set có env riêng) | Comment rồi đóng |
 
 Nhiều issue cùng fingerprint: chọn đang mở, rồi đã đóng *completed* mới nhất. `file-bugs --dry-run` không có
 `GITHUB_TOKEN` thì không tra được issue đã có — kế hoạch in ra là "tạo" cho mọi lỗi, kèm cảnh báo.
